@@ -1,0 +1,981 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>News24 — Your Daily News Digest</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            background: #f5f7fa;
+            color: #1a1a2e;
+        }
+
+        /* Header - with transition for smooth animation */
+        .header {
+            background: white;
+            border-bottom: 1px solid #e5e7eb;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+            background: rgba(255, 255, 255, 0.95);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* Compressed header state */
+        .header.compressed {
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .header.compressed .header-content {
+            padding: 0.5rem 1rem;
+        }
+
+        .header.compressed .logo {
+            font-size: 1.25rem;
+        }
+
+        .header.compressed .nav {
+            max-height: 0;
+            opacity: 0;
+            margin: 0;
+            padding: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .header.compressed .search-container {
+            opacity: 0.7;
+            transform: scale(0.95);
+            transition: all 0.3s ease;
+        }
+
+        .header.compressed .search-input {
+            width: 160px;
+            font-size: 0.75rem;
+            padding: 0.375rem 0.75rem;
+        }
+
+        .header.compressed .search-btn {
+            padding: 0.375rem 0.75rem;
+            font-size: 0.75rem;
+        }
+
+        .header.compressed .read-later-btn {
+            padding: 0.375rem 0.75rem;
+            font-size: 0.75rem;
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #2563eb, #1e40af);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
+
+        /* Navigation wrapper for animation */
+        .nav-wrapper {
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .nav {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            transition: all 0.3s ease;
+        }
+
+        .nav-btn {
+            padding: 0.5rem 1rem;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            font-size: 0.875rem;
+            font-weight: 500;
+            border-radius: 8px;
+            transition: all 0.2s;
+            color: #4b5563;
+            white-space: nowrap;
+        }
+
+        .nav-btn:hover {
+            background: #f3f4f6;
+        }
+
+        .nav-btn.active {
+            background: #2563eb;
+            color: white;
+        }
+
+        /* Search */
+        .search-container {
+            display: flex;
+            gap: 0.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .search-input {
+            padding: 0.5rem 1rem;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 0.875rem;
+            width: 200px;
+            transition: all 0.2s;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        .search-btn {
+            padding: 0.5rem 1rem;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.875rem;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .search-btn:hover {
+            background: #1e40af;
+        }
+
+        /* Read Later Button */
+        .read-later-btn {
+            padding: 0.5rem 1rem;
+            background: transparent;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.875rem;
+            font-weight: 500;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            white-space: nowrap;
+        }
+
+        .read-later-btn:hover {
+            background: #f3f4f6;
+        }
+
+        .read-later-btn.active {
+            background: #2563eb;
+            color: white;
+            border-color: #2563eb;
+        }
+
+        /* Main Container */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem 1rem;
+            transition: padding-top 0.3s ease;
+        }
+
+        /* When header is compressed, adjust container padding slightly */
+        .header.compressed + .container {
+            padding-top: 1rem;
+        }
+
+        /* News Grid */
+        .news-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 1.5rem;
+        }
+
+        /* Article Card */
+        .article-card {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            cursor: pointer;
+        }
+
+        .article-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+
+        .article-image {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            background: #f3f4f6;
+        }
+
+        .article-content {
+            padding: 1rem;
+        }
+
+        .article-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+            line-height: 1.4;
+            margin-bottom: 0.5rem;
+            color: #1a1a2e;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .article-description {
+            font-size: 0.875rem;
+            color: #6b7280;
+            line-height: 1.5;
+            margin-bottom: 1rem;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .article-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.75rem;
+            color: #9ca3af;
+            margin-top: 0.5rem;
+            padding-top: 0.5rem;
+            border-top: 1px solid #f3f4f6;
+        }
+
+        .article-source {
+            font-weight: 500;
+            color: #2563eb;
+        }
+
+        .article-time {
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        .read-later-icon {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 1.25rem;
+            padding: 0.25rem;
+            border-radius: 6px;
+            transition: all 0.2s;
+            color: #9ca3af;
+        }
+
+        .read-later-icon:hover {
+            background: #f3f4f6;
+        }
+
+        .read-later-icon.saved {
+            color: #f59e0b;
+        }
+
+        /* Loading Skeletons */
+        .skeleton {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            height: 380px;
+        }
+
+        .skeleton-image {
+            width: 100%;
+            height: 200px;
+            background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+            background-size: 200% 100%;
+            animation: loading 1.5s infinite;
+        }
+
+        .skeleton-content {
+            padding: 1rem;
+        }
+
+        .skeleton-title {
+            height: 20px;
+            background: #f0f0f0;
+            margin-bottom: 0.5rem;
+            border-radius: 4px;
+            width: 80%;
+        }
+
+        .skeleton-text {
+            height: 60px;
+            background: #f0f0f0;
+            border-radius: 4px;
+            margin-bottom: 1rem;
+        }
+
+        .skeleton-meta {
+            height: 30px;
+            background: #f0f0f0;
+            border-radius: 4px;
+            width: 60%;
+        }
+
+        @keyframes loading {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+
+        /* Error Message */
+        .error-message {
+            text-align: center;
+            padding: 3rem;
+            background: white;
+            border-radius: 12px;
+            color: #dc2626;
+        }
+
+        .error-message button {
+            margin-top: 1rem;
+            padding: 0.5rem 1rem;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: #6b7280;
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 2rem;
+            color: #6b7280;
+            font-size: 0.875rem;
+            border-top: 1px solid #e5e7eb;
+            margin-top: 2rem;
+        }
+
+        /* Scroll to top button */
+        .scroll-top {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background: #2563eb;
+            color: white;
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+            border: none;
+            font-size: 1.25rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            z-index: 99;
+        }
+
+        .scroll-top.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .scroll-top:hover {
+            background: #1e40af;
+            transform: translateY(-2px);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .nav {
+                justify-content: center;
+            }
+            
+            .search-container {
+                justify-content: center;
+            }
+            
+            .search-input {
+                width: 100%;
+            }
+            
+            .news-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .header.compressed .header-content {
+                flex-direction: row;
+                flex-wrap: wrap;
+                justify-content: space-between;
+                align-items: center;
+            }
+
+            .header.compressed .search-container {
+                order: 2;
+                flex: 1;
+                justify-content: flex-end;
+            }
+
+            .header.compressed .read-later-btn {
+                order: 3;
+            }
+
+            .scroll-top {
+                bottom: 1rem;
+                right: 1rem;
+                width: 40px;
+                height: 40px;
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header" id="header">
+        <div class="header-content">
+            <a href="#" class="logo" id="logo">News24</a>
+            
+            <div class="nav-wrapper">
+                <div class="nav" id="nav">
+                    <button class="nav-btn active" data-category="general">Top News</button>
+                    <button class="nav-btn" data-category="nigeria">Nigeria</button>
+                    <button class="nav-btn" data-category="technology">Tech</button>
+                    <button class="nav-btn" data-category="business">Business</button>
+                    <button class="nav-btn" data-category="entertainment">Entertainment</button>
+                    <button class="nav-btn" data-category="sports">Sports</button>
+                    <button class="nav-btn" data-category="science">Science</button>
+                    <button class="nav-btn" data-category="health">Health</button>
+                </div>
+            </div>
+            
+            <div class="search-container">
+                <input type="text" class="search-input" placeholder="Search news..." id="searchInput">
+                <button class="search-btn" id="searchBtn">Search</button>
+            </div>
+            
+            <button class="read-later-btn" id="readLaterBtn">
+                📖 Read Later (<span id="readLaterCount">0</span>)
+            </button>
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="news-grid" id="newsGrid">
+            <!-- Loading skeletons will appear here -->
+        </div>
+    </main>
+
+    <footer class="footer">
+        <p>Powered by GNews API & NewsAPI | Updates every 15 minutes | 100 requests/day limit</p>
+    </footer>
+
+    <button class="scroll-top" id="scrollTopBtn" aria-label="Scroll to top">↑</button>
+
+    <script>
+        // API Configuration
+        const GNWS_API_KEY = '079aa9e0fca1e95fa55d95308a9e9f7a'; 
+        const NEWSAPI_KEY = '8badd325348b438e82ec93f36c791084'; 
+        
+        // App State
+        let currentCategory = 'general';
+        let currentQuery = '';
+        let isLoading = false;
+        let currentArticles = [];
+        let savedArticles = [];
+        let apiSource = 'gnews';
+        
+        // Scroll state for header compression
+        let lastScrollY = 0;
+        let scrollDirection = 'down';
+        let scrollCounter = 0;
+        let isHeaderCompressed = false;
+        
+        // DOM Elements
+        const newsGrid = document.getElementById('newsGrid');
+        const navBtns = document.querySelectorAll('.nav-btn');
+        const searchInput = document.getElementById('searchInput');
+        const searchBtn = document.getElementById('searchBtn');
+        const readLaterBtn = document.getElementById('readLaterBtn');
+        const readLaterCount = document.getElementById('readLaterCount');
+        const logo = document.getElementById('logo');
+        const header = document.getElementById('header');
+        const scrollTopBtn = document.getElementById('scrollTopBtn');
+        
+        // Load saved articles from localStorage
+        function loadSavedArticles() {
+            const saved = localStorage.getItem('news24_readLater');
+            if (saved) {
+                savedArticles = JSON.parse(saved);
+                updateReadLaterCount();
+            }
+        }
+        
+        // Save articles to localStorage
+        function saveArticlesToStorage() {
+            localStorage.setItem('news24_readLater', JSON.stringify(savedArticles));
+            updateReadLaterCount();
+        }
+        
+        // Update read later count in UI
+        function updateReadLaterCount() {
+            readLaterCount.textContent = savedArticles.length;
+        }
+        
+        // Check if article is saved
+        function isArticleSaved(articleUrl) {
+            return savedArticles.some(a => a.url === articleUrl);
+        }
+        
+        // Toggle save article
+        function toggleSaveArticle(article, event) {
+            event.stopPropagation();
+            
+            const index = savedArticles.findIndex(a => a.url === article.url);
+            if (index === -1) {
+                savedArticles.push({
+                    title: article.title,
+                    description: article.description,
+                    url: article.url,
+                    image: article.image,
+                    source: article.source,
+                    publishedAt: article.publishedAt,
+                    savedAt: new Date().toISOString()
+                });
+                showToast('Article saved to Read Later! 📖');
+            } else {
+                savedArticles.splice(index, 1);
+                showToast('Removed from Read Later');
+            }
+            saveArticlesToStorage();
+            
+            if (readLaterBtn.classList.contains('active')) {
+                displayReadLater();
+            } else {
+                renderArticles(currentArticles);
+            }
+        }
+        
+        // Display read later articles
+        function displayReadLater() {
+            if (savedArticles.length === 0) {
+                newsGrid.innerHTML = `
+                    <div class="empty-state">
+                        <p>📖 No saved articles yet</p>
+                        <p style="margin-top: 0.5rem; font-size: 0.875rem;">Save articles while browsing to read them later</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            renderArticles(savedArticles, true);
+        }
+        
+        // Format date to relative time
+        function formatTimeAgo(dateString) {
+            const date = new Date(dateString);
+            const now = new Date();
+            const seconds = Math.floor((now - date) / 1000);
+            
+            if (seconds < 60) return `${seconds}s ago`;
+            const minutes = Math.floor(seconds / 60);
+            if (minutes < 60) return `${minutes}m ago`;
+            const hours = Math.floor(minutes / 60);
+            if (hours < 24) return `${hours}h ago`;
+            const days = Math.floor(hours / 24);
+            if (days < 7) return `${days}d ago`;
+            return date.toLocaleDateString();
+        }
+        
+        // Render articles to grid
+        function renderArticles(articles, isReadLaterView = false) {
+            if (!articles || articles.length === 0) {
+                newsGrid.innerHTML = `
+                    <div class="empty-state">
+                        <p>📰 No articles found</p>
+                        <p style="margin-top: 0.5rem; font-size: 0.875rem;">Try a different category or search term</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            newsGrid.innerHTML = articles.map(article => `
+                <div class="article-card" data-url="${article.url}">
+                    <img class="article-image" 
+                         src="${article.image || 'https://via.placeholder.com/400x200?text=No+Image'}" 
+                         alt="${article.title}"
+                         onerror="this.src='https://via.placeholder.com/400x200?text=Image+Not+Available'">
+                    <div class="article-content">
+                        <h3 class="article-title">${escapeHtml(article.title)}</h3>
+                        <p class="article-description">${escapeHtml(article.description || 'No description available')}</p>
+                        <div class="article-meta">
+                            <span class="article-source">${escapeHtml(article.source || 'Unknown Source')}</span>
+                            <span class="article-time">🕐 ${formatTimeAgo(article.publishedAt)}</span>
+                            <button class="read-later-icon ${isArticleSaved(article.url) ? 'saved' : ''}" 
+                                    onclick="event.stopPropagation(); toggleSaveArticle(${JSON.stringify(article).replace(/"/g, '&quot;')}, event)">
+                                ${isArticleSaved(article.url) ? '★' : '☆'}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+            
+            document.querySelectorAll('.article-card').forEach(card => {
+                card.addEventListener('click', () => {
+                    const url = card.dataset.url;
+                    window.open(url, '_blank');
+                });
+            });
+        }
+        
+        // Helper function to escape HTML
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+        
+        // Show loading skeletons
+        function showLoading() {
+            newsGrid.innerHTML = Array(6).fill(0).map(() => `
+                <div class="skeleton">
+                    <div class="skeleton-image"></div>
+                    <div class="skeleton-content">
+                        <div class="skeleton-title"></div>
+                        <div class="skeleton-text"></div>
+                        <div class="skeleton-meta"></div>
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        // Show error message
+        function showError(message) {
+            newsGrid.innerHTML = `
+                <div class="error-message">
+                    <p>⚠️ ${message}</p>
+                    <button onclick="location.reload()">Try Again</button>
+                </div>
+            `;
+        }
+        
+        // Show toast notification
+        function showToast(message) {
+            const toast = document.createElement('div');
+            toast.textContent = message;
+            toast.style.cssText = `
+                position: fixed;
+                bottom: 20px;
+                left: 50%;
+                transform: translateX(-50%);
+                background: #1a1a2e;
+                color: white;
+                padding: 12px 24px;
+                border-radius: 50px;
+                font-size: 14px;
+                z-index: 1000;
+                animation: slideUp 0.3s ease;
+            `;
+            document.body.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.remove();
+            }, 2000);
+        }
+        
+        // Handle scroll for header compression (after 2 swipes/direction changes)
+        function handleScroll() {
+            const currentScrollY = window.scrollY;
+            const scrollThreshold = 50; // Minimum scroll distance to trigger direction change
+            
+            if (Math.abs(currentScrollY - lastScrollY) < scrollThreshold) {
+                return;
+            }
+            
+            const newDirection = currentScrollY > lastScrollY ? 'down' : 'up';
+            
+            if (newDirection !== scrollDirection) {
+                // Direction changed, increment counter
+                scrollCounter++;
+                scrollDirection = newDirection;
+            }
+            
+            // After 2 direction changes, trigger header compression/decompression
+            if (scrollCounter >= 2) {
+                if (scrollDirection === 'down' && currentScrollY > 100 && !isHeaderCompressed) {
+                    // Scrolled down after 2 swipes - compress header
+                    header.classList.add('compressed');
+                    isHeaderCompressed = true;
+                } else if (scrollDirection === 'up' && isHeaderCompressed) {
+                    // Scrolled up after 2 swipes - decompress header
+                    header.classList.remove('compressed');
+                    isHeaderCompressed = false;
+                    scrollCounter = 0; // Reset counter after decompression
+                }
+            }
+            
+            // Show/hide scroll to top button
+            if (currentScrollY > 300) {
+                scrollTopBtn.classList.add('show');
+            } else {
+                scrollTopBtn.classList.remove('show');
+            }
+            
+            lastScrollY = currentScrollY;
+        }
+        
+        // Reset scroll counter when user manually expands/compresses
+        function resetScrollCounter() {
+            scrollCounter = 0;
+        }
+        
+        // Scroll to top function
+        function scrollToTop() {
+            window.scrollTo({
+                top: 0,
+                behavior: 'smooth'
+            });
+        }
+        
+        // Fetch from GNews API
+        async function fetchFromGNews(category, query = '') {
+            try {
+                let url;
+                if (query) {
+                    url = `https://gnews.io/api/v4/search?q=${encodeURIComponent(query)}&lang=en&country=ng&max=20&apikey=${GNWS_API_KEY}`;
+                } else if (category === 'nigeria') {
+                    url = `https://gnews.io/api/v4/search?q=nigeria&lang=en&country=ng&max=20&apikey=${GNWS_API_KEY}`;
+                } else {
+                    url = `https://gnews.io/api/v4/top-headlines?category=${category}&lang=en&country=ng&max=20&apikey=${GNWS_API_KEY}`;
+                }
+                
+                const response = await fetch(url);
+                const data = await response.json();
+                
+                if (data.articles) {
+                    apiSource = 'gnews';
+                    return data.articles.map(article => ({
+                        title: article.title,
+                        description: article.description,
+                        url: article.url,
+                        image: article.image,
+                        source: article.source.name || article.source,
+                        publishedAt: article.publishedAt
+                    }));
+                }
+                return [];
+            } catch (error) {
+                console.error('GNews error:', error);
+                return null;
+            }
+        }
+        
+        // Fetch from NewsAPI (fallback)
+        async function fetchFromNewsAPI(category, query = '') {
+            try {
+                let url;
+                if (query) {
+                    url = `https://newsapi.org/v2/everything?q=${encodeURIComponent(query)}&language=en&pageSize=20&apiKey=${NEWSAPI_KEY}`;
+                } else if (category === 'nigeria') {
+                    url = `https://newsapi.org/v2/everything?q=nigeria&language=en&pageSize=20&apiKey=${NEWSAPI_KEY}`;
+                } else {
+                    url = `https://newsapi.org/v2/top-headlines?category=${category}&language=en&pageSize=20&apiKey=${NEWSAPI_KEY}`;
+                }
+                
+                const response = await fetch(url);
+                const data = await response.json();
+                
+                if (data.articles) {
+                    apiSource = 'newsapi';
+                    return data.articles.map(article => ({
+                        title: article.title,
+                        description: article.description,
+                        url: article.url,
+                        image: article.urlToImage,
+                        source: article.source.name,
+                        publishedAt: article.publishedAt
+                    })).filter(article => article.title !== '[Removed]');
+                }
+                return [];
+            } catch (error) {
+                console.error('NewsAPI error:', error);
+                return [];
+            }
+        }
+        
+        // Fetch articles with fallback
+        async function fetchArticles(category, query = '') {
+            showLoading();
+            
+            let articles = await fetchFromGNews(category, query);
+            
+            if (!articles || articles.length === 0) {
+                console.log('Falling back to NewsAPI...');
+                articles = await fetchFromNewsAPI(category, query);
+                
+                if (!articles || articles.length === 0) {
+                    showError('Unable to fetch news. Please check your API keys or try again later.');
+                    return [];
+                }
+            }
+            
+            currentArticles = articles;
+            renderArticles(articles);
+            return articles;
+        }
+        
+        // Handle category change
+        async function changeCategory(category) {
+            currentCategory = category;
+            currentQuery = '';
+            searchInput.value = '';
+            
+            navBtns.forEach(btn => {
+                if (btn.dataset.category === category) {
+                    btn.classList.add('active');
+                } else {
+                    btn.classList.remove('active');
+                }
+            });
+            
+            readLaterBtn.classList.remove('active');
+            await fetchArticles(category);
+        }
+        
+        // Handle search
+        async function handleSearch() {
+            const query = searchInput.value.trim();
+            if (!query) return;
+            
+            currentQuery = query;
+            currentCategory = '';
+            
+            navBtns.forEach(btn => btn.classList.remove('active'));
+            readLaterBtn.classList.remove('active');
+            
+            await fetchArticles('', query);
+        }
+        
+        // Handle read later view
+        function handleReadLater() {
+            readLaterBtn.classList.toggle('active');
+            
+            if (readLaterBtn.classList.contains('active')) {
+                navBtns.forEach(btn => btn.classList.remove('active'));
+                displayReadLater();
+            } else {
+                if (currentQuery) {
+                    fetchArticles('', currentQuery);
+                } else if (currentCategory) {
+                    fetchArticles(currentCategory);
+                } else {
+                    fetchArticles('general');
+                }
+            }
+        }
+        
+        // Initialize app
+        function init() {
+            loadSavedArticles();
+            
+            navBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    changeCategory(btn.dataset.category);
+                });
+            });
+            
+            searchBtn.addEventListener('click', handleSearch);
+            searchInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') handleSearch();
+            });
+            
+            readLaterBtn.addEventListener('click', handleReadLater);
+            
+            logo.addEventListener('click', (e) => {
+                e.preventDefault();
+                changeCategory('general');
+            });
+            
+            scrollTopBtn.addEventListener('click', scrollToTop);
+            
+            // Add scroll event with throttling for better performance
+            let ticking = false;
+            window.addEventListener('scroll', () => {
+                if (!ticking) {
+                    requestAnimationFrame(() => {
+                        handleScroll();
+                        ticking = false;
+                    });
+                    ticking = true;
+                }
+            });
+            
+            // Reset scroll counter when header is manually interacted with
+            header.addEventListener('mouseenter', resetScrollCounter);
+            header.addEventListener('touchstart', resetScrollCounter);
+            
+            fetchArticles('general');
+        }
+        
+        // Add animation style
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes slideUp {
+                from {
+                    opacity: 0;
+                    transform: translateX(-50%) translateY(20px);
+                }
+                to {
+                    opacity: 1;
+                    transform: translateX(-50%) translateY(0);
+                }
+            }
+        `;
+        document.head.appendChild(style);
+        
+        // Start the app
+        init();
+    </script>
+</body>
+</html>
